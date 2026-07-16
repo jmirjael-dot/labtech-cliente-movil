@@ -197,7 +197,14 @@ const App = {
   // cambios que haga el staff desde el Dashboard Ejecutivo sin recargar.
   startLabSimulation(){
     setInterval(() => {
-      this.route(location.hash.replace('#','') || 'home');
+      const current = location.hash.replace('#','') || 'home';
+      // No interrumpas al cliente mientras está llenando el formulario de
+      // Nueva Muestra: renderNuevaMuestra() hace form.reset(), y si el
+      // refresco automático lo dispara a mitad de tipeo, borra todo lo
+      // que ya había escrito. Esta pantalla no tiene datos "en vivo" que
+      // necesiten refrescarse de todos modos.
+      if(current === 'nueva-muestra') return;
+      this.route(current);
     }, 20000);
   },
 
