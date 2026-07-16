@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<title>LabTech Cliente</title>
+<meta name="description" content="App móvil de clientes de LabTech Minero: registra muestras, paga y sigue tus resultados.">
+<meta name="theme-color" content="#0a0b0d">
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LabTech">
+<link rel="icon" href="icons/icon-192.png">
+
+<!-- Fuentes -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+<!-- Tailwind CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          bg:        '#0a0b0d',
+          panel:     '#121317',
+          panel2:    '#17181d',
+          gold:      { DEFAULT:'#C9A227', bright:'#e6c34a', dim:'#8f7419' },
+          ok:        '#4ade80',
+          warn:      '#f5a524',
+          danger:    '#f0555a',
+        },
+        fontFamily: {
+          display: ['"Bebas Neue"','sans-serif'],
+          body: ['"DM Sans"','sans-serif'],
+        },
+        boxShadow: {
+          soft: '0 20px 50px -20px rgba(0,0,0,0.65)',
+          gold: '0 8px 24px -8px rgba(201,162,39,0.55)',
+        },
+      }
+    }
+  }
+</script>
+<link rel="stylesheet" href="css/styles.css?v=3">
+</head>
+
+<body class="bg-bg text-[#f3f1ea] font-body min-h-screen overflow-x-hidden">
+
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<!-- ======================================================= -->
+<!-- CONTENEDOR MÓVIL (centrado en pantallas grandes) -->
+<!-- ======================================================= -->
+<div id="phone" class="relative z-10 mx-auto w-full max-w-[430px] min-h-screen flex flex-col">
+
+  <!-- ======================= SPLASH ======================= -->
+  <section id="view-splash" class="flex-1 flex flex-col items-center justify-center gap-4 px-8 text-center">
+    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-gold-bright to-gold-dim flex items-center justify-center shadow-gold">
+      <span class="font-display text-3xl text-bg">LT</span>
+    </div>
+    <h1 class="font-display text-2xl tracking-wide mt-2">LABTECH <span class="text-gold-bright">CLIENTE</span></h1>
+    <p class="text-xs text-white/40 -mt-2">Portal móvil de muestras minerales</p>
+    <div class="loader mt-6"></div>
+  </section>
+
+  <!-- ======================= AUTH ======================= -->
+  <section id="view-auth" class="hidden flex-1 flex flex-col px-6 pt-10 pb-8">
+    <div class="flex flex-col items-center text-center mb-8">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-bright to-gold-dim flex items-center justify-center shadow-gold mb-3">
+        <span class="font-display text-2xl text-bg">LT</span>
+      </div>
+      <h1 class="font-display text-xl tracking-wide">LABTECH <span class="text-gold-bright">CLIENTE</span></h1>
+      <p class="text-xs text-white/40 mt-1">Trujillo · La Libertad, Perú</p>
+    </div>
+
+    <div class="flex bg-white/5 rounded-xl p-1 mb-6">
+      <button data-tab="login" class="auth-tab flex-1 py-2.5 rounded-lg text-sm font-semibold is-active">Ingresar</button>
+      <button data-tab="register" class="auth-tab flex-1 py-2.5 rounded-lg text-sm font-semibold">Crear cuenta</button>
+    </div>
+
+    <!-- LOGIN -->
+    <form id="form-login" class="auth-panel flex flex-col gap-3.5">
+      <label class="field">
+        <span>Correo electrónico</span>
+        <input type="email" id="login-email" placeholder="cliente@empresa.com" required autocomplete="username">
+      </label>
+      <label class="field">
+        <span>Contraseña</span>
+        <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
+      </label>
+      <p class="text-danger text-xs -mt-1 min-h-[1em]" id="login-error"></p>
+      <button type="submit" class="btn-gold w-full py-3.5 mt-1">Iniciar sesión</button>
+      <p class="text-center text-xs text-white/40 mt-3">Demo: <code class="text-gold-bright">demo@labtech.pe</code> / <code class="text-gold-bright">demo1234</code></p>
+    </form>
+
+    <!-- REGISTRO -->
+    <form id="form-register" class="auth-panel hidden flex flex-col gap-3.5">
+      <label class="field">
+        <span>Nombre completo</span>
+        <input type="text" id="reg-nombre" placeholder="Ej. Joed Rodríguez" required>
+      </label>
+      <label class="field">
+        <span>Correo electrónico</span>
+        <input type="email" id="reg-email" placeholder="cliente@empresa.com" required autocomplete="username">
+      </label>
+      <label class="field">
+        <span>Teléfono / WhatsApp</span>
+        <input type="tel" id="reg-telefono" placeholder="9xx xxx xxx" required>
+      </label>
+      <label class="field">
+        <span>RUC / DNI</span>
+        <input type="text" id="reg-documento" placeholder="Documento de identidad o RUC" required>
+      </label>
+      <label class="field">
+        <span>Contraseña</span>
+        <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" required autocomplete="new-password">
+      </label>
+      <p class="text-danger text-xs -mt-1 min-h-[1em]" id="register-error"></p>
+      <button type="submit" class="btn-gold w-full py-3.5 mt-1">Crear mi cuenta</button>
+    </form>
+  </section>
+
+  <!-- ======================= APP (post-login) ======================= -->
+  <div id="view-app" class="hidden flex-1 flex flex-col min-h-screen">
+
+    <!-- TOPBAR -->
+    <header class="sticky top-0 z-20 px-5 pt-[max(14px,env(safe-area-inset-top))] pb-3 bg-bg/85 backdrop-blur-md border-b border-white/5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-bright to-gold-dim flex items-center justify-center shrink-0">
+            <span class="font-display text-sm text-bg">LT</span>
+          </div>
+          <div class="leading-tight">
+            <p id="topbar-title" class="font-display text-lg tracking-wide">Inicio</p>
+          </div>
+        </div>
+        <button id="user-avatar" data-route="perfil" class="w-9 h-9 rounded-full bg-gold/15 text-gold-bright flex items-center justify-center text-xs font-bold">JC</button>
+      </div>
+    </header>
+
+    <!-- CONTENIDO -->
+    <main id="app-content" class="flex-1 overflow-y-auto px-5 pt-4 pb-28">
+
+      <!-- ============ HOME ============ -->
+      <div class="route-panel" data-panel="home">
+        <div class="rounded-2xl glass p-5 mb-4">
+          <p class="text-[11px] uppercase tracking-widest text-gold-dim font-bold mb-1">Bienvenido de vuelta</p>
+          <h2 id="welcome-name" class="font-display text-2xl mb-1">Hola, Cliente</h2>
+          <p class="text-xs text-white/45">Este es el resumen de tus muestras en LabTech Minero.</p>
+        </div>
+
+        <!-- precio del oro -->
+        <div class="rounded-2xl glass p-4 mb-4 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] uppercase tracking-widest text-white/40 font-bold">Oro XAU/USD</p>
+            <p class="font-display text-2xl text-gold-bright" id="gold-price">$ —</p>
+          </div>
+          <div class="flex flex-col items-end gap-1">
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-ok/10 text-ok" id="gold-delta">0.00%</span>
+            <canvas id="gold-spark" width="90" height="30"></canvas>
+          </div>
+        </div>
+
+        <!-- tarjetas rápidas -->
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <button class="quick-card col-span-2" data-nav="nueva-muestra">
+            <span class="quick-ico">+</span>
+            <span class="quick-label">Nueva Muestra</span>
+            <span class="quick-sub">Registra y paga en minutos</span>
+          </button>
+          <button class="quick-card" data-nav="muestras">
+            <span class="quick-ico">≣</span>
+            <span class="quick-label">Mis Muestras</span>
+            <span class="quick-badge" id="qc-total">0</span>
+          </button>
+          <button class="quick-card" data-nav="pagos">
+            <span class="quick-ico">$</span>
+            <span class="quick-label">Pagos Pendientes</span>
+            <span class="quick-badge warn" id="qc-pendientes">0</span>
+          </button>
+        </div>
+
+        <div class="rounded-2xl glass p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display text-base tracking-wide">Actividad reciente</h3>
+            <a class="text-xs text-gold-bright font-semibold" data-nav="muestras">Ver todo</a>
+          </div>
+          <div id="home-recientes" class="flex flex-col gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- ============ NUEVA MUESTRA ============ -->
+      <div class="route-panel hidden" data-panel="nueva-muestra">
+        <h2 class="font-display text-2xl mb-1">Nueva muestra</h2>
+        <p class="text-xs text-white/45 mb-4">Completa los datos para generar tu boleta de pago.</p>
+
+        <form id="form-muestra" class="flex flex-col gap-3.5">
+          <div class="rounded-2xl glass p-4">
+            <p class="section-label">Datos del cliente</p>
+            <label class="field">
+              <span>Nombre</span>
+              <input type="text" id="ms-cliente-nombre" disabled>
+            </label>
+            <label class="field">
+              <span>RUC / DNI</span>
+              <input type="text" id="ms-cliente-doc" disabled>
+            </label>
+            <label class="field mb-0">
+              <span>Teléfono / WhatsApp</span>
+              <input type="text" id="ms-cliente-tel" disabled>
+            </label>
+          </div>
+
+          <div class="rounded-2xl glass p-4">
+            <p class="section-label">Datos de la muestra</p>
+            <label class="field">
+              <span>Tipo de mineral</span>
+              <select id="ms-tipo" required>
+                <option value="">Selecciona…</option>
+                <option value="Óxido">Óxido</option>
+                <option value="Sulfuro">Sulfuro (+ S/15.00)</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Minerales a analizar</span>
+              <select id="ms-minerales" multiple size="8" required>
+                <optgroup label="Metales preciosos">
+                  <option value="ORO" data-combo="ORO">Oro (Au)</option>
+                  <option value="PLATA" data-combo="PLATA">Plata (Ag)</option>
+                </optgroup>
+                <optgroup label="Metales base">
+                  <option value="COBRE_TOTAL" data-combo="COBRE">Cobre Total (Cu)</option>
+                  <option value="COBRE_SOLUBLE" data-combo="COBRE">Cobre Soluble (Cu sol)</option>
+                  <option value="PLOMO_TOTAL" data-combo="PLOMO">Plomo Total (Pb)</option>
+                  <option value="PLOMO_SOLUBLE" data-combo="PLOMO">Plomo Soluble (Pb sol)</option>
+                  <option value="ZINC_TOTAL" data-combo="ZINC">Zinc Total (Zn)</option>
+                  <option value="ZINC_SOLUBLE" data-combo="ZINC">Zinc Soluble (Zn sol)</option>
+                  <option value="FIERRO" data-combo="FIERRO">Fierro (Fe)</option>
+                </optgroup>
+                <optgroup label="Elementos traza">
+                  <option value="ARSENICO" data-combo="ARSENICO">Arsénico (As)</option>
+                  <option value="ANTIMONIO" data-combo="ANTIMONIO">Antimonio (Sb)</option>
+                  <option value="AZUFRE" data-combo="AZUFRE">Azufre (S)</option>
+                  <option value="CLORO" data-combo="CLORO">Cloro (Cl)</option>
+                  <option value="BISMUTO" data-combo="BISMUTO">Bismuto (Bi)</option>
+                  <option value="FOSFORO" data-combo="FOSFORO">Fósforo (P)</option>
+                  <option value="CADMIO" data-combo="CADMIO">Cadmio (Cd)</option>
+                  <option value="ALUMINIO" data-combo="ALUMINIO">Aluminio (Al)</option>
+                  <option value="ALUMINA" data-combo="ALUMINA">Alúmina (Al₂O₃)</option>
+                  <option value="SILICE" data-combo="SILICE">Sílice (SiO₂)</option>
+                  <option value="MANGANESO" data-combo="MANGANESO">Manganeso (Mn)</option>
+                  <option value="TITANIO" data-combo="TITANIO">Titanio (Ti)</option>
+                </optgroup>
+                <optgroup label="Parámetros y análisis especiales">
+                  <option value="HUMEDAD" data-combo="HUMEDAD">Humedad</option>
+                  <option value="PH" data-combo="PH">PH</option>
+                  <option value="EXCESO_MUESTRA" data-combo="EXCESO_MUESTRA">Exceso de Muestra</option>
+                  <option value="CARBON_ACTIVADO" data-combo="CARBON_ACTIVADO">Carbón activado</option>
+                  <option value="GRANULOMETRICO" data-combo="GRANULOMETRICO">Análisis granulométrico</option>
+                  <option value="CONDUCTIVIDAD" data-combo="CONDUCTIVIDAD">Conductividad</option>
+                  <option value="FLUORESCENCIA" data-combo="FLUORESCENCIA">Barrido método fluorescencia (33 elementos)</option>
+                </optgroup>
+              </select>
+              <span class="text-[10.5px] text-white/35 -mt-1">Mantén presionado Ctrl (Windows) o ⌘ (Mac) para seleccionar varios minerales.</span>
+            </label>
+
+            <!-- Chips de minerales seleccionados: confirmación visual sobre el select nativo -->
+            <div id="ms-minerales-chips" class="flex flex-wrap gap-1.5 mb-3 empty:mb-0"></div>
+
+            <label class="field mb-0">
+              <span>Descripción / Código de muestra</span>
+              <textarea id="ms-codigo" rows="2" placeholder="Ej. Veta San José - Lote 14" required></textarea>
+            </label>
+          </div>
+
+          <div class="rounded-2xl bg-gold/8 border border-gold/20 p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] uppercase tracking-widest text-white/50 font-bold">Precio calculado</p>
+              <p class="font-display text-3xl text-gold-bright" id="ms-precio">S/ 0.00</p>
+            </div>
+            <p class="text-[11px] text-white/40 mt-1" id="ms-precio-detalle">Selecciona el tipo de mineral y al menos un análisis.</p>
+          </div>
+
+          <p class="text-danger text-xs min-h-[1em]" id="ms-error"></p>
+          <button type="submit" class="btn-gold w-full py-4">Continuar al pago</button>
+        </form>
+      </div>
+
+      <!-- ============ MIS MUESTRAS ============ -->
+      <div class="route-panel hidden" data-panel="muestras">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="font-display text-2xl mb-0.5">Mis muestras</h2>
+            <p class="text-xs text-white/45">Seguimiento del análisis en 7 pasos.</p>
+          </div>
+        </div>
+        <div id="lista-muestras" class="flex flex-col gap-3"></div>
+        <p class="empty-state hidden" id="muestras-empty">Aún no registras muestras. Crea tu primera muestra desde el inicio.</p>
+      </div>
+
+      <!-- ============ PAGOS ============ -->
+      <div class="route-panel hidden" data-panel="pagos">
+        <h2 class="font-display text-2xl mb-1">Pagos</h2>
+        <p class="text-xs text-white/45 mb-4">Paga por Yape o transferencia BCP y sube tu comprobante.</p>
+
+        <div id="pagos-pendientes-list" class="flex flex-col gap-3 mb-2"></div>
+        <p class="empty-state hidden" id="pagos-empty">No tienes boletas pendientes. ¡Estás al día! ✓</p>
+      </div>
+
+      <!-- ============ RESULTADOS ============ -->
+      <div class="route-panel hidden" data-panel="resultados">
+        <h2 class="font-display text-2xl mb-1">Mis resultados</h2>
+        <p class="text-xs text-white/45 mb-4">Informes de análisis terminados.</p>
+
+        <div id="resultados-list" class="flex flex-col gap-3"></div>
+        <p class="empty-state hidden" id="resultados-empty">Todavía no tienes análisis terminados.</p>
+      </div>
+
+      <!-- ============ PERFIL ============ -->
+      <div class="route-panel hidden" data-panel="perfil">
+        <h2 class="font-display text-2xl mb-4">Mi cuenta</h2>
+        <div class="rounded-2xl glass p-5 flex items-center gap-3.5 mb-4">
+          <div class="w-14 h-14 rounded-full bg-gold/15 text-gold-bright flex items-center justify-center font-bold text-lg" id="perfil-avatar">JC</div>
+          <div>
+            <p class="font-semibold text-base" id="perfil-nombre">—</p>
+            <p class="text-xs text-white/40" id="perfil-email">—</p>
+          </div>
+        </div>
+        <div class="rounded-2xl glass p-4 flex flex-col divide-y divide-white/5 mb-4">
+          <div class="py-3 flex justify-between text-sm"><span class="text-white/45">RUC / DNI</span><strong id="perfil-doc">—</strong></div>
+          <div class="py-3 flex justify-between text-sm"><span class="text-white/45">Teléfono</span><strong id="perfil-tel">—</strong></div>
+          <div class="py-3 flex justify-between text-sm"><span class="text-white/45">Cliente desde</span><strong id="perfil-fecha">—</strong></div>
+        </div>
+        <button id="btn-logout" class="w-full py-3.5 rounded-xl border border-danger/30 text-danger font-semibold text-sm">Cerrar sesión</button>
+      </div>
+
+    </main>
+
+    <!-- ======================= BOTTOM NAV ======================= -->
+    <nav class="bottom-nav">
+      <button class="bn-item is-active" data-route="home">
+        <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg>
+        <span>Inicio</span>
+      </button>
+      <button class="bn-item" data-route="muestras">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+        <span>Muestras</span>
+      </button>
+      <button class="bn-fab" data-route="nueva-muestra" aria-label="Nueva muestra">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="bn-item" data-route="pagos">
+        <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+        <span>Pagos</span>
+      </button>
+      <button class="bn-item" data-route="perfil">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4"/></svg>
+        <span>Perfil</span>
+      </button>
+    </nav>
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<!-- MODALES / SHEETS -->
+<!-- ======================================================= -->
+
+<!-- Sheet de pago (Yape / BCP / comprobante) -->
+<div id="sheet-pago" class="sheet-backdrop hidden">
+  <div class="sheet glass">
+    <div class="sheet-handle"></div>
+    <h3 class="font-display text-xl mb-0.5">Pagar muestra</h3>
+    <p class="text-xs text-white/45 mb-4">Boleta <strong id="pago-codigo" class="text-gold-bright">—</strong></p>
+
+    <div class="rounded-xl bg-gold/8 border border-gold/20 px-4 py-3 flex items-center justify-between mb-4">
+      <span class="text-xs text-white/50 font-semibold">Total a pagar</span>
+      <span class="font-display text-2xl text-gold-bright" id="pago-total">S/ 0.00</span>
+    </div>
+
+    <div class="flex bg-white/5 rounded-xl p-1 mb-4">
+      <button class="pay-tab is-active" data-method="yape">Yape / Plin</button>
+      <button class="pay-tab" data-method="bcp">Transferencia BCP</button>
+    </div>
+
+    <div id="pay-panel-yape" class="pay-panel flex flex-col items-center text-center gap-2 mb-4">
+      <img src="icons/qr-yape-placeholder.png" alt="Código QR de Yape LabTech Minero" class="w-40 h-40 rounded-xl border border-white/10">
+      <p class="text-sm font-semibold">Yape a nombre de LabTech Minero SAC</p>
+      <p class="text-xs text-white/40">Escanea el QR o yapea al 987 654 321</p>
+    </div>
+
+    <div id="pay-panel-bcp" class="pay-panel hidden flex flex-col gap-2 mb-4">
+      <div class="rounded-xl bg-white/5 border border-white/10 p-3 text-sm">
+        <p class="text-white/40 text-xs mb-0.5">Cuenta corriente BCP (Soles)</p>
+        <p class="font-semibold">191-2547896-0-01</p>
+      </div>
+      <div class="rounded-xl bg-white/5 border border-white/10 p-3 text-sm">
+        <p class="text-white/40 text-xs mb-0.5">CCI</p>
+        <p class="font-semibold">002-191-002547896001-45</p>
+      </div>
+      <div class="rounded-xl bg-white/5 border border-white/10 p-3 text-sm">
+        <p class="text-white/40 text-xs mb-0.5">Titular</p>
+        <p class="font-semibold">LabTech Minero SAC</p>
+      </div>
+    </div>
+
+    <label class="field">
+      <span>Subir captura del pago</span>
+      <input type="file" id="pago-comprobante" accept="image/*" capture="environment">
+    </label>
+    <div id="comprobante-preview" class="hidden mb-3">
+      <img id="comprobante-img" class="w-full max-h-40 object-cover rounded-xl border border-white/10" alt="Comprobante subido">
+    </div>
+
+    <p class="text-danger text-xs min-h-[1em]" id="pago-error"></p>
+    <div class="flex gap-2.5 mt-1">
+      <button class="flex-1 py-3.5 rounded-xl border border-white/10 text-sm font-semibold" id="pago-cancelar">Cancelar</button>
+      <button class="flex-[1.4] py-3.5 rounded-xl btn-gold text-sm" id="pago-confirmar">Confirmar pago</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sheet de detalle de muestra (steps de seguimiento) -->
+<div id="sheet-detalle" class="sheet-backdrop hidden">
+  <div class="sheet glass">
+    <div class="sheet-handle"></div>
+    <div class="flex items-start justify-between mb-1">
+      <h3 class="font-display text-xl" id="detalle-codigo">—</h3>
+      <button id="detalle-cerrar" class="text-white/40 text-xl leading-none px-1">✕</button>
+    </div>
+    <p class="text-xs text-white/45 mb-5" id="detalle-meta">—</p>
+    <div id="detalle-steps" class="flex flex-col gap-0"></div>
+    <div id="detalle-resultado" class="hidden mt-4 rounded-xl bg-gold/8 border border-gold/20 p-4"></div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/data.js?v=3"></script>
+<script src="js/config.js?v=1"></script>
+<script src="js/api.js?v=1"></script>
+<script src="js/auth.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
+</body>
+</html>
