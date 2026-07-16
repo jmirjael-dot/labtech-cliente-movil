@@ -53,6 +53,10 @@ function adaptSample(s){
     // true mientras el cliente ya subió su comprobante pero el pago
     // todavía no fue aprobado (ni por staff, ni por el auto-aprobado demo).
     pagoEnRevision: s.payment?.estado === 'EN_REVISION',
+    // true si existe CUALQUIER registro de pago (aunque sea solo "PENDIENTE",
+    // creado apenas se abre la hoja de pago) — el backend ya no deja borrar
+    // la muestra en ese caso, así que el botón "Eliminar" debe ocultarse.
+    tienePago: !!s.payment,
     fechaCreacion: s.createdAt,
     fechaPago: s.payment?.pagadoAt || null,
     metodoPago: s.payment ? (METODO_PAGO_BACKEND_TO_UI[s.payment.metodo] || null) : null,

@@ -430,7 +430,7 @@ const App = {
         <div class="sc-bottom">
           <span class="sc-price">S/ ${s.precio.toFixed(2)}</span>
           <div class="flex gap-2">
-            ${s.estado === 'Pendiente de Pago' && !s.pagoEnRevision ? `<button class="text-xs text-red-400/80 hover:text-red-400 px-2" data-delete="${s.id}">Eliminar</button>` : ''}
+            ${s.estado === 'Pendiente de Pago' && !s.tienePago ? `<button class="text-xs text-red-400/80 hover:text-red-400 px-2" data-delete="${s.id}">Eliminar</button>` : ''}
             ${s.estado === 'Pendiente de Pago'
               ? (s.pagoEnRevision
                   ? `<span class="text-xs text-blue-300">Comprobante enviado</span>`
@@ -485,7 +485,7 @@ const App = {
         <div class="sc-bottom">
           <span class="sc-price">S/ ${s.precio.toFixed(2)}</span>
           <div class="flex gap-2 items-center">
-            ${!s.pagoEnRevision ? `<button class="text-xs text-red-400/80 hover:text-red-400 px-2" data-delete="${s.id}">Eliminar</button>` : ''}
+            ${!s.tienePago ? `<button class="text-xs text-red-400/80 hover:text-red-400 px-2" data-delete="${s.id}">Eliminar</button>` : ''}
             ${s.pagoEnRevision
               ? `<span class="text-xs text-blue-300">Validando pago…</span>`
               : `<button class="btn-gold px-4 py-2 text-xs" data-pay="${s.id}">Pagar ahora</button>`}
