@@ -1,0 +1,12 @@
+{
+  "name": "labtech-cliente-movil",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PWA cliente de LabTech Minero (HTML/CSS/JS estático)",
+  "scripts": {
+    "start": "serve -s . -l $PORT"
+  },
+  "dependencies": {
+    "serve": "^14.2.3"
+  }
+}
