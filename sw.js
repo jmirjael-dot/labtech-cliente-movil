@@ -6,7 +6,7 @@
    nueva del Service Worker y descartar la caché anterior).
    ========================================================= */
 
-const CACHE_VERSION = 'labtech-cliente-v5'; // ⚠️ subir este número cada vez que cambie algo en APP_SHELL
+const CACHE_VERSION = 'labtech-cliente-v6'; // ⚠️ subir este número cada vez que cambie algo en APP_SHELL
 const APP_SHELL = [
   './',
   './index.html',
@@ -19,7 +19,7 @@ const APP_SHELL = [
   './js/app.js?v=4',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/qr-yape-placeholder.png',
+  './icons/qr-yape-placeholder.png?v=2',
 ];
 
 self.addEventListener('install', (event) => {
