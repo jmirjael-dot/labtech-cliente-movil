@@ -230,6 +230,13 @@ const App = {
   badgeHTML(estado){
     return `<span class="badge ${this.badgeClass(estado)}">${estado}</span>`;
   },
+  /** Igual que badgeHTML(sample.estado), pero muestra "Validando Pago" si ya subió comprobante. */
+  sampleBadgeHTML(sample){
+    if(sample.pagoEnRevision){
+      return `<span class="badge badge-validando">Validando Pago</span>`;
+    }
+    return this.badgeHTML(sample.estado);
+  },
   progressPct(estado){
     const idx = ESTADOS.indexOf(estado);
     return Math.round(((idx+1) / ESTADOS.length) * 100);
@@ -255,7 +262,7 @@ const App = {
             <strong>${s.codigo}</strong>
             <span>${this.mineralesResumen(s)} · ${this.formatDate(s.fechaCreacion)}</span>
           </div>
-          ${this.badgeHTML(s.estado)}
+          ${this.sampleBadgeHTML(s)}
         `;
         div.addEventListener('click', () => this.openDetalle(s.id));
         wrap.appendChild(div);
@@ -417,14 +424,19 @@ const App = {
             <p class="sc-code">${s.codigo}</p>
             <p class="sc-mineral">${this.mineralesResumen(s)} · ${s.tipo} · ${this.formatDate(s.fechaCreacion)}</p>
           </div>
-          ${this.badgeHTML(s.estado)}
+          ${this.sampleBadgeHTML(s)}
         </div>
         <div class="sc-progress"><div class="sc-progress-fill" style="width:${this.progressPct(s.estado)}%"></div></div>
         <div class="sc-bottom">
           <span class="sc-price">S/ ${s.precio.toFixed(2)}</span>
-          ${s.estado === 'Pendiente de Pago'
-            ? `<button class="btn-gold px-4 py-2 text-xs" data-pay="${s.id}">Pagar ahora</button>`
-            : `<button class="text-xs font-semibold text-gold-bright" data-detail="${s.id}">Ver seguimiento →</button>`}
+          <div class="flex gap-2">
+            ${s.estado === 'Pendiente de Pago' && !s.pagoEnRevision ? `<button class="text-xs text-red-400/80 hover:text-red-400 px-2" data-delete="${s.id}">Eliminar</button>` : ''}
+            ${s.estado === 'Pendiente de Pago'
+              ? (s.pagoEnRevision
+                  ? `<span class="text-xs text-blue-300">Comprobante enviado</span>`
+                  : `<button class="btn-gold px-4 py-2 text-xs" data-pay="${s.id}">Pagar ahora</button>`)
+              : `<button class="text-xs font-semibold text-gold-bright" data-detail="${s.id}">Ver seguimiento →</button>`}
+          </div>
         </div>
       `;
       wrap.appendChild(card);
@@ -432,6 +444,9 @@ const App = {
 
     wrap.querySelectorAll('[data-pay]').forEach(btn => {
       btn.addEventListener('click', () => this.openPagoSheet(this.findSampleById(btn.dataset.pay)));
+    });
+    wrap.querySelectorAll('[data-delete]').forEach(btn => {
+      btn.addEventListener('click', (e) => { e.stopPropagation(); this.confirmDeleteSample(btn.dataset.delete); });
     });
     wrap.querySelectorAll('[data-detail]').forEach(btn => {
       btn.addEventListener('click', () => this.openDetalle(btn.dataset.detail));
@@ -465,11 +480,16 @@ const App = {
             <p class="sc-code">${s.codigo}</p>
             <p class="sc-mineral">${this.mineralesResumen(s)} · ${this.formatDate(s.fechaCreacion)}</p>
           </div>
-          ${this.badgeHTML(s.estado)}
+          ${this.sampleBadgeHTML(s)}
         </div>
         <div class="sc-bottom">
           <span class="sc-price">S/ ${s.precio.toFixed(2)}</span>
-          <button class="btn-gold px-4 py-2 text-xs" data-pay="${s.id}">Pagar ahora</button>
+          <div class="flex gap-2 items-center">
+            ${!s.pagoEnRevision ? `<button class="text-xs text-red-400/80 hover:text-red-400 px-2" data-delete="${s.id}">Eliminar</button>` : ''}
+            ${s.pagoEnRevision
+              ? `<span class="text-xs text-blue-300">Validando pago…</span>`
+              : `<button class="btn-gold px-4 py-2 text-xs" data-pay="${s.id}">Pagar ahora</button>`}
+          </div>
         </div>
       `;
       wrap.appendChild(card);
@@ -477,9 +497,24 @@ const App = {
     wrap.querySelectorAll('[data-pay]').forEach(btn => {
       btn.addEventListener('click', () => this.openPagoSheet(this.findSampleById(btn.dataset.pay)));
     });
+    wrap.querySelectorAll('[data-delete]').forEach(btn => {
+      btn.addEventListener('click', () => this.confirmDeleteSample(btn.dataset.delete));
+    });
   },
 
-  /* ---------------- RESULTADOS ---------------- */
+  /** Confirma y elimina una muestra (solo funciona si aún no tiene pago/comprobante). */
+  async confirmDeleteSample(sampleId){
+    const sample = this.findSampleById(sampleId);
+    const nombre = sample ? sample.codigo : 'esta muestra';
+    if(!confirm(`¿Eliminar ${nombre}? Esta acción no se puede deshacer.`)) return;
+    try{
+      await Api.deleteSample(sampleId);
+      this.toast(`${nombre} eliminada.`, 'ok');
+      this.route(location.hash.replace('#','') || 'home');
+    }catch(e){
+      this.toast(e.message || 'No se pudo eliminar la muestra.', 'error');
+    }
+  },
   async renderResultados(){
     const all = await Api.getSamplesByUser();
     this._allSamples = all;
@@ -505,7 +540,7 @@ const App = {
             <p class="sc-code">${s.codigo}</p>
             <p class="sc-mineral">${this.mineralesResumen(s)} · ${s.tipo}</p>
           </div>
-          ${this.badgeHTML(s.estado)}
+          ${this.sampleBadgeHTML(s)}
         </div>
         <div class="rounded-xl bg-gold/8 border border-gold/20 p-3 flex flex-col gap-1.5 text-xs">
           ${leyesHTML || '<div class="text-white/40">Sin resultados detallados</div>'}

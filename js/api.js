@@ -50,6 +50,9 @@ function adaptSample(s){
     descripcionCompleta: s.descripcion || '',
     precio: Number(s.precio),
     estado: ESTADO_BACKEND_TO_LABEL[s.estado] || s.estado,
+    // true mientras el cliente ya subió su comprobante pero el pago
+    // todavía no fue aprobado (ni por staff, ni por el auto-aprobado demo).
+    pagoEnRevision: s.payment?.estado === 'EN_REVISION',
     fechaCreacion: s.createdAt,
     fechaPago: s.payment?.pagadoAt || null,
     metodoPago: s.payment ? (METODO_PAGO_BACKEND_TO_UI[s.payment.metodo] || null) : null,
@@ -174,6 +177,11 @@ const Api = {
   async getSampleById(id){
     const sample = await this._request(`/samples/${id}`);
     return adaptSample(sample);
+  },
+
+  /** Solo funciona mientras la muestra siga "Pendiente de Pago" (el backend lo valida igual). */
+  async deleteSample(id){
+    return this._request(`/samples/${id}`, { method: 'DELETE' });
   },
 
   /**
