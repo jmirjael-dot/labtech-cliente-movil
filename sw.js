@@ -6,7 +6,7 @@
    nueva del Service Worker y descartar la caché anterior).
    ========================================================= */
 
-const CACHE_VERSION = 'labtech-cliente-v4'; // ⚠️ subir este número cada vez que cambie algo en APP_SHELL
+const CACHE_VERSION = 'labtech-cliente-v5'; // ⚠️ subir este número cada vez que cambie algo en APP_SHELL
 const APP_SHELL = [
   './',
   './index.html',
@@ -60,7 +60,20 @@ self.addEventListener('fetch', (event) => {
   }
 
   const isOwnOrigin = req.url.startsWith(self.location.origin);
-  const isAppShellCode = isOwnOrigin && /\.(?:html|js|css)(?:\?.*)?$/.test(req.url);
+
+  // Cualquier petición a OTRO origen que no sea de las fuentes ya manejadas
+  // arriba (es decir: tu backend en Railway) — SIEMPRE red, nunca caché.
+  // Antes esto caía sin querer en la regla de "cache-first" de más abajo,
+  // así que la primera respuesta de /samples (justo después de registrarte,
+  // cuando aún no tenías muestras) se quedaba guardada para siempre y la
+  // app nunca volvía a preguntarle al servidor. Los datos de tu API son
+  // dinámicos y no deben cachearse jamás.
+  if(!isOwnOrigin){
+    event.respondWith(fetch(req));
+    return;
+  }
+
+  const isAppShellCode = /\.(?:html|js|css)(?:\?.*)?$/.test(req.url);
 
   if(isAppShellCode || req.mode === 'navigate'){
     // NETWORK-FIRST para el propio código de la app (html/js/css) y para
